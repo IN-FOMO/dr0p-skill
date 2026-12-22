@@ -10,7 +10,7 @@ No account and no API key. Files are deleted after 24 hours.
 ## Install
 
 ```bash
-git clone https://github.com/OWNER/dr0p-skill ~/.claude/skills/dr0p
+git clone https://github.com/IN-FOMO/dr0p-skill ~/.claude/skills/dr0p
 ```
 
 Start a new Claude Code session and ask: "send me README.md as a link".
