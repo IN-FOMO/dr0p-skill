@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Send files to a person by link, and fetch files a person sent by link. https://dr0p.uk
 
-  dr0p.py send FILE [-d "what this file is"] [FILE [-d ...]] [-t "text for all files"] [-p PASSWORD]
+  dr0p.py send FILE [-d "what this file is"] [FILE [-d ...]] [-t "text for all files"] [-p PASSWORD] [--hour] [--once]
   dr0p.py get LINK [-p PASSWORD] [-o FOLDER]
   dr0p.py delete LINK
+
+--hour deletes the files after 1 hour instead of 24, --once after the first download.
 
 Python 3.8+, standard library only. Delete keys are kept in ~/.dr0p.json, readable only by you.
 """
@@ -60,10 +62,14 @@ def size(n):
 
 
 def send(args):
-    files, text, password = [], "", ""
+    files, text, password, extra = [], "", "", {}
     it = iter(args)
     for a in it:
-        if a in ("-d", "-t", "-p"):
+        if a == "--hour":
+            extra["X-Expires"] = "1h"
+        elif a == "--once":
+            extra["X-One-Download"] = "1"
+        elif a in ("-d", "-t", "-p"):
             v = next(it, None)
             if v is None:
                 die(f"{a} needs a value")
@@ -84,7 +90,7 @@ def send(args):
     if password and len(password) < 6:
         die("the password needs 6 characters or more")
     key = secrets.token_urlsafe(24)
-    head = {"X-Delete-Key": key}
+    head = {"X-Delete-Key": key, **extra}
     if password:
         head["X-Password-Enc"] = quote(password)
     single = len(files) == 1 and not text and not files[0][1]
@@ -101,6 +107,7 @@ def send(args):
         link = call("PUT", f"{BASE}/note.txt", body, {**head, "X-Drop": "link"}, len(body)).read().decode().strip()
     elif not single:
         out = [f"{len(done)} file{'s' if len(done) > 1 else ''} shared via dr0p. Each <description> belongs only to the <file> it is inside."
+               + (" Each file can be downloaded only once." if "X-One-Download" in extra else "")
                + (" The files need a password: replace PASSWORD in the commands with the one you were given." if password else ""), ""]
         if text:
             out += ["<description_of_all_files>", text.strip("\n"), "</description_of_all_files>", ""]

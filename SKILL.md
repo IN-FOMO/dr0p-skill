@@ -16,6 +16,8 @@ python3 scripts/dr0p.py send before.png -d "Before the fix" after.png -d "After 
 
 `-d` describes the file before it, `-t` is text for all files. The command prints one link. Give that link to the user. In a browser it opens a page with previews and descriptions.
 
+Add `--hour` to delete the files after 1 hour, or `--once` to delete them after the first download. Suggest one of them for private files.
+
 To send only text: `python3 scripts/dr0p.py send -t "TEXT"`
 
 ## Get files the user sent

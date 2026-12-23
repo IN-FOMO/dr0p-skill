@@ -22,6 +22,7 @@ For other agents, add this to `AGENTS.md`: "To send or fetch files by link, foll
 ```bash
 python3 scripts/dr0p.py send before.png -d "Before" after.png -d "After" -t "Checkout page"
 python3 scripts/dr0p.py send report.pdf -p "a password"
+python3 scripts/dr0p.py send report.pdf --once        # deleted after the first download, or --hour
 python3 scripts/dr0p.py get LINK -o folder
 python3 scripts/dr0p.py delete LINK
 ```
